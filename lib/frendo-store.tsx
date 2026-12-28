@@ -39,10 +39,15 @@ export type SignUpRequest = {
   onAuthed?: () => void
 }
 
+export type Account = { name: string; email: string }
+
+export type AuthDetails = { mode: 'signup' | 'signin'; name?: string; email: string }
+
 type ToastPayload = { id: number; message: string }
 
 type FrendoStore = {
   signedIn: boolean
+  account: Account | null
   messagesLeft: number
   messagesByChar: Record<string, ChatMessage[]>
   chatIds: string[]
@@ -62,7 +67,7 @@ type FrendoStore = {
   createCharacter: (character: Character) => void
   openSignUp: (request: SignUpRequest) => void
   closeSignUp: () => void
-  authenticate: () => void
+  completeAuth: (details: AuthDetails) => string | null
   signOut: () => void
   startCall: (charId: string) => void
   endCall: (elapsedLabel?: string) => void
@@ -79,9 +84,17 @@ function buildInitialMessages(): Record<string, ChatMessage[]> {
   }, {})
 }
 
+function nameFromEmail(email: string) {
+  const local = email.split('@')[0] ?? ''
+  const words = local.replace(/[._-]+/g, ' ').trim()
+  if (!words) return 'Friend'
+  return words.replace(/\b\w/g, (letter) => letter.toUpperCase())
+}
+
 export function FrendoProvider({ children }: { children: ReactNode }) {
   const router = useRouter()
   const [signedIn, setSignedIn] = useState(false)
+  const [account, setAccount] = useState<Account | null>(null)
   const [messagesLeft, setMessagesLeft] = useState(GUEST_MESSAGE_LIMIT)
   const [messagesByChar, setMessagesByChar] =
     useState<Record<string, ChatMessage[]>>(buildInitialMessages)
@@ -190,22 +203,26 @@ export function FrendoProvider({ children }: { children: ReactNode }) {
     showToast(`${character.name} is ready.`)
   }
 
-  function authenticate() {
+  function completeAuth(details: AuthDetails) {
     const request = signUp
-    const mode = request?.mode ?? 'signup'
+    const email = details.email.trim()
+    const fullName = details.name?.trim() || nameFromEmail(email)
+    const firstName = fullName.split(/\s+/)[0] || 'Friend'
+    setAccount({ name: fullName, email })
     setSignedIn(true)
     setSignUp(null)
     showToast(
-      mode === 'signin' ? 'Welcome back, Alex.' : 'Welcome to Frendo, Alex.',
+      details.mode === 'signin'
+        ? `Welcome back, ${firstName}.`
+        : `Welcome to Frendo, ${firstName}.`,
     )
     request?.onAuthed?.()
-    if (request?.redirect) {
-      router.push(request.redirect)
-    }
+    return request?.redirect ?? null
   }
 
   function signOut() {
     setSignedIn(false)
+    setAccount(null)
     setActiveCallId(null)
     setSignUp(null)
     setMessagesLeft(GUEST_MESSAGE_LIMIT)
@@ -236,6 +253,7 @@ export function FrendoProvider({ children }: { children: ReactNode }) {
 
   const value: FrendoStore = {
     signedIn,
+    account,
     messagesLeft,
     messagesByChar,
     chatIds,
@@ -255,7 +273,7 @@ export function FrendoProvider({ children }: { children: ReactNode }) {
     createCharacter,
     openSignUp,
     closeSignUp,
-    authenticate,
+    completeAuth,
     signOut,
     startCall,
     endCall,

@@ -4,7 +4,6 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Compass, Phone, Sparkles } from 'lucide-react'
 import { actionStyles } from '@/lib/action-styles'
-import { useFrendo } from '@/lib/frendo-store'
 import { FrendoLogo } from '@/components/frendo/logo'
 import { TypingDots } from '@/components/frendo/ui'
 
@@ -32,8 +31,6 @@ const floatingPortraits = [
 ]
 
 export function WelcomeScreen() {
-  const { openSignUp } = useFrendo()
-
   return (
     <div className="relative h-full overflow-y-auto no-scrollbar">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -132,22 +129,13 @@ export function WelcomeScreen() {
           className="rise-in mt-5 flex flex-col gap-3"
           style={{ animationDelay: '240ms' }}
         >
-          <button
-            type="button"
-            onClick={() =>
-              openSignUp({
-                mode: 'signup',
-                context: 'general',
-                title: 'Your story starts here',
-                message: 'Create your free account and meet someone who gets you.',
-                redirect: '/home',
-              })
-            }
+          <Link
+            href="/signup?redirect=%2Fhome"
             className={actionStyles({ size: 'lg', className: 'w-full' })}
           >
             Get Started
             <ArrowRight className="size-[18px]" />
-          </button>
+          </Link>
 
           <Link href="/explore" className={actionStyles({ variant: 'glass', size: 'lg', className: 'w-full' })}>
             <Compass className="size-[18px]" />
@@ -166,21 +154,12 @@ export function WelcomeScreen() {
 
         <p className="mt-auto pt-5 text-center text-[13px] text-muted-foreground">
           Already have an account?{' '}
-          <button
-            type="button"
-            onClick={() =>
-              openSignUp({
-                mode: 'signin',
-                context: 'general',
-                title: 'Welcome back',
-                message: 'Sign in to pick up right where you left off — your companions have missed you.',
-                redirect: '/home',
-              })
-            }
+          <Link
+            href="/login?redirect=%2Fhome"
             className="rounded-sm font-semibold text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             Sign In
-          </button>
+          </Link>
         </p>
       </div>
     </div>

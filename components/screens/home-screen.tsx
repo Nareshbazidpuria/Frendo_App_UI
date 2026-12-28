@@ -30,6 +30,7 @@ const GUEST_COMPANION_IDS = ['kaito', 'sora', 'iris', 'yuki']
 export function HomeScreen() {
   const {
     signedIn,
+    account,
     getCharacter,
     messagesByChar,
     chatIds,
@@ -59,7 +60,7 @@ export function HomeScreen() {
               {signedIn ? 'Good evening' : 'Welcome, explorer'}
             </p>
             <h1 className="mt-0.5 font-display text-[27px] font-semibold leading-tight tracking-[-0.02em]">
-              {signedIn ? 'Alex' : 'Your world awaits'}
+              {signedIn ? (account?.name.split(' ')[0] ?? 'Alex') : 'Your world awaits'}
             </h1>
           </div>
           <Link
@@ -68,7 +69,13 @@ export function HomeScreen() {
             className="relative size-11 shrink-0 overflow-hidden rounded-full border border-line-strong bg-glass outline-none transition-transform focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95"
           >
             {signedIn ? (
-              <Image src="/images/user-alex.webp" alt="Alex Rivera" fill sizes="44px" className="object-cover" />
+              <Image
+                src="/images/user-alex.webp"
+                alt={account?.name ?? 'Alex Rivera'}
+                fill
+                sizes="44px"
+                className="object-cover"
+              />
             ) : (
               <span className="flex h-full w-full items-center justify-center text-muted-foreground">
                 <User className="size-5" />

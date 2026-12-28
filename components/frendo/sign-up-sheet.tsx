@@ -1,13 +1,15 @@
 'use client'
 
 import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { ShieldCheck } from 'lucide-react'
 import { useFrendo } from '@/lib/frendo-store'
 import { actionStyles } from '@/lib/action-styles'
 import { FrendoGlyph } from './logo'
 
 export function SignUpSheet() {
-  const { signUp, closeSignUp, authenticate } = useFrendo()
+  const router = useRouter()
+  const { signUp, closeSignUp } = useFrendo()
 
   useEffect(() => {
     if (!signUp) return
@@ -21,6 +23,14 @@ export function SignUpSheet() {
   if (!signUp) return null
 
   const isSignUp = signUp.mode === 'signup'
+
+  function goToAuth() {
+    if (!signUp) return
+    const path = isSignUp ? '/signup' : '/login'
+    const target = signUp.redirect ? `${path}?redirect=${encodeURIComponent(signUp.redirect)}` : path
+    // Keep the pending request in the store: the auth screen consumes it on success.
+    router.push(target)
+  }
 
   return (
     <div
@@ -59,7 +69,7 @@ export function SignUpSheet() {
 
         <button
           type="button"
-          onClick={authenticate}
+          onClick={goToAuth}
           className={actionStyles({ size: 'lg', className: 'mt-6 w-full' })}
         >
           {isSignUp ? 'Create free account' : 'Sign in'}

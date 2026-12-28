@@ -11,12 +11,14 @@ import { ToastHost } from './toast'
 import { VoiceCallOverlay } from './voice-call-overlay'
 
 const NAV_ROUTES = ['/home', '/explore', '/chats', '/profile']
+const AUTH_ROUTES = ['/signup', '/login']
 
 export function PhoneShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const { signUp, activeCallId } = useFrendo()
   const showNav = NAV_ROUTES.includes(pathname)
-  const overlayOpen = Boolean(signUp || activeCallId)
+  const showSheet = Boolean(signUp) && !AUTH_ROUTES.includes(pathname)
+  const overlayOpen = showSheet || Boolean(activeCallId)
 
   return (
     <div className="relative min-h-dvh w-full overflow-hidden bg-background font-sans text-foreground md:flex md:items-center md:justify-center md:p-6">
@@ -28,7 +30,7 @@ export function PhoneShell({ children }: { children: ReactNode }) {
           {children}
         </div>
         {showNav && <BottomNav inert={overlayOpen} />}
-        <SignUpSheet />
+        {showSheet && <SignUpSheet />}
         <VoiceCallOverlay />
         <ToastHost />
       </div>

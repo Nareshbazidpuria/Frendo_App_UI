@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { useRouter } from 'next/navigation'
 import { useState, type ReactNode } from 'react'
 import {
   Bell,
@@ -50,7 +51,8 @@ const rowClass =
   'flex w-full items-center gap-3 px-4 py-3.5 text-left outline-none transition-colors hover:bg-glass focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring'
 
 export function ProfileScreen() {
-  const { signedIn, openSignUp, signOut, showToast } = useFrendo()
+  const router = useRouter()
+  const { signedIn, account, signOut, showToast } = useFrendo()
   const [sheet, setSheet] = useState<SheetKind>(null)
   const [openFaq, setOpenFaq] = useState<number | null>(0)
   const [checkIns, setCheckIns] = useState(true)
@@ -75,7 +77,7 @@ export function ProfileScreen() {
             {signedIn ? (
               <Image
                 src={USER.avatar}
-                alt={USER.name}
+                alt={account?.name ?? USER.name}
                 fill
                 sizes="64px"
                 className="object-cover object-[center_18%]"
@@ -89,7 +91,7 @@ export function ProfileScreen() {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <h2 className="truncate font-display text-[19px] font-semibold tracking-tight">
-                {signedIn ? USER.name : 'Guest explorer'}
+                {signedIn ? (account?.name ?? USER.name) : 'Guest explorer'}
               </h2>
               {signedIn && (
                 <span className="flex shrink-0 items-center gap-1 rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
@@ -99,7 +101,7 @@ export function ProfileScreen() {
               )}
             </div>
             <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">
-              {signedIn ? USER.email : 'Limited access preview'}
+              {signedIn ? (account?.email ?? USER.email) : 'Limited access preview'}
             </p>
             <p className="mt-1 text-[11.5px] text-muted-foreground">
               {signedIn ? USER.planDetail : 'Browse freely · 3 free messages included'}
@@ -126,29 +128,14 @@ export function ProfileScreen() {
             <div className="mt-4 flex gap-2.5">
               <button
                 type="button"
-                onClick={() =>
-                  openSignUp({
-                    mode: 'signup',
-                    context: 'general',
-                    title: 'Make Frendo yours',
-                    message:
-                      'Create your free account to unlock calls, unlimited messages and characters of your own.',
-                  })
-                }
+                onClick={() => router.push('/signup?redirect=%2Fprofile')}
                 className={actionStyles({ className: 'flex-1' })}
               >
                 Create free account
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  openSignUp({
-                    mode: 'signin',
-                    context: 'general',
-                    title: 'Welcome back',
-                    message: 'Sign in to pick up right where you left off.',
-                  })
-                }
+                onClick={() => router.push('/login?redirect=%2Fprofile')}
                 className={actionStyles({ variant: 'glass' })}
               >
                 Sign in
