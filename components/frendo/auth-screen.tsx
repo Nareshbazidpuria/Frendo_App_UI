@@ -49,7 +49,7 @@ function resolveRedirect(raw?: string) {
 
 export function AuthScreen({ mode, redirect }: { mode: AuthMode; redirect?: string }) {
   const router = useRouter()
-  const { completeAuth, showToast, signUp, closeSignUp } = useFrendo()
+  const { completeAuth, signUp, closeSignUp } = useFrendo()
   const isSignUp = mode === 'signup'
   const safeRedirect = resolveRedirect(redirect)
 
@@ -68,6 +68,10 @@ export function AuthScreen({ mode, redirect }: { mode: AuthMode; redirect?: stri
   const switchHref = `${isSignUp ? '/login' : '/signup'}${
     safeRedirect ? `?redirect=${encodeURIComponent(safeRedirect)}` : ''
   }`
+
+  const forgotHref = EMAIL_PATTERN.test(email.trim())
+    ? `/forgot-password?email=${encodeURIComponent(email.trim())}`
+    : '/forgot-password'
 
   function clearFieldError(field: keyof FieldErrors) {
     if (errors[field]) {
@@ -116,18 +120,6 @@ export function AuthScreen({ mode, redirect }: { mode: AuthMode; redirect?: stri
     } else {
       router.push('/home')
     }
-  }
-
-  function handleForgotPassword() {
-    if (!EMAIL_PATTERN.test(email.trim())) {
-      setErrors((current) => ({
-        ...current,
-        email: 'Enter your email first and we\u2019ll send a reset link.',
-      }))
-      return
-    }
-    setErrors((current) => ({ ...current, email: undefined }))
-    showToast(`Reset link sent to ${email.trim()}.`)
   }
 
   return (
@@ -296,13 +288,12 @@ export function AuthScreen({ mode, redirect }: { mode: AuthMode; redirect?: stri
                   Password
                 </label>
                 {!isSignUp && (
-                  <button
-                    type="button"
-                    onClick={handleForgotPassword}
+                  <Link
+                    href={forgotHref}
                     className="rounded-sm text-[12px] font-medium text-accent underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     Forgot password?
-                  </button>
+                  </Link>
                 )}
               </div>
               <div className="relative">

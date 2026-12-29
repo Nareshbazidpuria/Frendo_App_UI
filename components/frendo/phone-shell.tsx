@@ -11,7 +11,7 @@ import { ToastHost } from './toast'
 import { VoiceCallOverlay } from './voice-call-overlay'
 
 const NAV_ROUTES = ['/home', '/explore', '/chats', '/profile']
-const AUTH_ROUTES = ['/signup', '/login']
+const AUTH_ROUTES = ['/signup', '/login', '/forgot-password']
 
 export function PhoneShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
