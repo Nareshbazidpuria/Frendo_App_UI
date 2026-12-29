@@ -39,7 +39,7 @@ export type SignUpRequest = {
   onAuthed?: () => void
 }
 
-export type Account = { name: string; email: string }
+export type Account = { name: string; email: string; provider: 'email' | 'google' }
 
 export type AuthDetails = { mode: 'signup' | 'signin'; name?: string; email: string }
 
@@ -68,6 +68,7 @@ type FrendoStore = {
   openSignUp: (request: SignUpRequest) => void
   closeSignUp: () => void
   completeAuth: (details: AuthDetails) => string | null
+  continueWithGoogle: () => string | null
   signOut: () => void
   startCall: (charId: string) => void
   endCall: (elapsedLabel?: string) => void
@@ -208,7 +209,7 @@ export function FrendoProvider({ children }: { children: ReactNode }) {
     const email = details.email.trim()
     const fullName = details.name?.trim() || nameFromEmail(email)
     const firstName = fullName.split(/\s+/)[0] || 'Friend'
-    setAccount({ name: fullName, email })
+    setAccount({ name: fullName, email, provider: 'email' })
     setSignedIn(true)
     setSignUp(null)
     showToast(
@@ -216,6 +217,17 @@ export function FrendoProvider({ children }: { children: ReactNode }) {
         ? `Welcome back, ${firstName}.`
         : `Welcome to Frendo, ${firstName}.`,
     )
+    request?.onAuthed?.()
+    return request?.redirect ?? null
+  }
+
+  // Prototype auth: stands in for the Google OAuth popup with the demo Google profile.
+  function continueWithGoogle() {
+    const request = signUp
+    setAccount({ name: 'Alex Rivera', email: 'alex.rivera@gmail.com', provider: 'google' })
+    setSignedIn(true)
+    setSignUp(null)
+    showToast('Signed in with Google as Alex.')
     request?.onAuthed?.()
     return request?.redirect ?? null
   }
@@ -274,6 +286,7 @@ export function FrendoProvider({ children }: { children: ReactNode }) {
     openSignUp,
     closeSignUp,
     completeAuth,
+    continueWithGoogle,
     signOut,
     startCall,
     endCall,

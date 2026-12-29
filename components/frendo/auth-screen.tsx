@@ -21,6 +21,7 @@ import { useFrendo } from '@/lib/frendo-store'
 import { actionStyles } from '@/lib/action-styles'
 import { cn } from '@/lib/utils'
 import { FrendoLogo } from './logo'
+import { GoogleSignInButton } from './google-button'
 
 type AuthMode = 'signup' | 'signin'
 type FieldErrors = Partial<Record<'name' | 'email' | 'password' | 'terms', string>>
@@ -90,6 +91,17 @@ export function AuthScreen({ mode, redirect }: { mode: AuthMode; redirect?: stri
     else if (isSignUp && !hasNumberOrSymbol) next.password = 'Add a number or symbol.'
     if (isSignUp && !acceptedTerms) next.terms = 'Please accept the terms to continue.'
     return next
+  }
+
+  function handleGoogleSignedIn(pendingRedirect: string | null) {
+    const target = safeRedirect ?? pendingRedirect
+    if (target) {
+      router.push(target)
+    } else if (signUp) {
+      router.back()
+    } else {
+      router.push('/home')
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -202,6 +214,18 @@ export function AuthScreen({ mode, redirect }: { mode: AuthMode; redirect?: stri
                 : 'Sign in to pick up right where you left off \u2014 your companions have missed you.'}
             </p>
           </header>
+
+          <GoogleSignInButton
+            onSignedIn={handleGoogleSignedIn}
+            disabled={submitting}
+            className="mt-5"
+          />
+
+          <div className="mt-4 flex items-center gap-3 text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+            <span aria-hidden="true" className="h-px flex-1 bg-line" />
+            {isSignUp ? 'or sign up with email' : 'or sign in with email'}
+            <span aria-hidden="true" className="h-px flex-1 bg-line" />
+          </div>
 
           <form onSubmit={handleSubmit} noValidate className="mt-4 flex flex-col gap-3">
             {isSignUp && (
@@ -475,15 +499,9 @@ export function AuthScreen({ mode, redirect }: { mode: AuthMode; redirect?: stri
             )}
           </form>
 
-          <div className="mt-3.5 flex items-center gap-3 text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-            <span aria-hidden="true" className="h-px flex-1 bg-line" />
-            or
-            <span aria-hidden="true" className="h-px flex-1 bg-line" />
-          </div>
-
           <Link
             href="/explore"
-            className={actionStyles({ variant: 'glass', size: 'lg', className: 'mt-3.5 w-full' })}
+            className={actionStyles({ variant: 'glass', size: 'lg', className: 'mt-4 w-full' })}
           >
             <Compass className="size-[18px]" />
             {isSignUp ? 'Explore as guest first' : 'Continue as guest'}

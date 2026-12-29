@@ -6,6 +6,7 @@ import { ShieldCheck } from 'lucide-react'
 import { useFrendo } from '@/lib/frendo-store'
 import { actionStyles } from '@/lib/action-styles'
 import { FrendoGlyph } from './logo'
+import { GoogleSignInButton } from './google-button'
 
 export function SignUpSheet() {
   const router = useRouter()
@@ -30,6 +31,10 @@ export function SignUpSheet() {
     const target = signUp.redirect ? `${path}?redirect=${encodeURIComponent(signUp.redirect)}` : path
     // Keep the pending request in the store: the auth screen consumes it on success.
     router.push(target)
+  }
+
+  function handleGoogleSignedIn(pendingRedirect: string | null) {
+    if (pendingRedirect) router.push(pendingRedirect)
   }
 
   return (
@@ -67,10 +72,18 @@ export function SignUpSheet() {
           {signUp.message}
         </p>
 
+        <GoogleSignInButton onSignedIn={handleGoogleSignedIn} className="mt-6" />
+
+        <div className="mt-3.5 flex items-center gap-3 text-[10.5px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+          <span aria-hidden="true" className="h-px flex-1 bg-line" />
+          or use email
+          <span aria-hidden="true" className="h-px flex-1 bg-line" />
+        </div>
+
         <button
           type="button"
           onClick={goToAuth}
-          className={actionStyles({ size: 'lg', className: 'mt-6 w-full' })}
+          className={actionStyles({ size: 'lg', className: 'mt-3.5 w-full' })}
         >
           {isSignUp ? 'Create free account' : 'Sign in'}
         </button>
